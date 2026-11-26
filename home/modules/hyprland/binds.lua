@@ -44,8 +44,7 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
 hl.bind(mod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("foot --app-id=floating-term"))
 hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd("foot --app-id=floating-term"))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"))
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("nautilus"))
-hl.bind(mod .. " + M", hl.dsp.exec_cmd("spotify"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"))
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
 
@@ -54,6 +53,24 @@ hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + W", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized" }))
+
+-- Minimized windows live in the "minimized" special workspace (see hyprbars.lua).
+-- SUPER + M:       show / hide the minimized workspace
+-- SUPER + SHIFT+M: toggle the focused window: minimized <-> current workspace
+local function toggle_minimize_window()
+	local special = hl.get_active_special_workspace()
+
+	if special and special.name == "special:minimized" then
+		-- Окно лежит в скрытом воркспейсе -> вернуть на текущий
+		hl.dispatch(hl.dsp.window.move({ workspace = "e+0" }))
+	else
+		-- Обычное окно -> убрать в скрытый воркспейс
+		hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized" }))
+	end
+end
+
+hl.bind(mod .. " + M", hl.dsp.workspace.toggle_special("minimized"))
+hl.bind(mod .. " + SHIFT + M", toggle_minimize_window)
 
 -- Focus --------------------------------------------------------------------------
 hl.bind(mod .. " + H", function()
@@ -139,8 +156,6 @@ hl.bind(mod .. " + A", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("noctalia msg media toggle"))
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
-
-
 
 -- Screenshots (the directory is created in autostart.lua) -------------------------------
 local screenshot_dir = "$HOME/Pictures/Screenshots"

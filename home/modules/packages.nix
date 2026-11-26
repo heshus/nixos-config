@@ -1,4 +1,8 @@
-{pkgs,inputs, ...}: {
+{
+  pkgs,
+  inputs,
+  ...
+}: {
   home.packages = with pkgs; [
     impression
     qbittorrent
@@ -6,7 +10,6 @@
     zathura
     ayugram-desktop
     btop
-    nautilus
     vesktop
     cava
     spotify

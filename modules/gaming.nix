@@ -7,11 +7,22 @@
   };
 
   hardware.steam-hardware.enable = true;
+  hardware.xpadneo.enable = true;
+
   programs.gamemode.enable = true;
+  programs.gamescope.enable = true;
 
   environment.systemPackages = with pkgs; [
     heroic
+    # Wine utilities
+    winetricks
+    cabextract
+
+    # Gaming utilities
     mangohud
+    gamescope
+
+    # Vulkan diagnostics
+    vulkan-tools
   ];
-  hardware.xpadneo.enable = true;
 }

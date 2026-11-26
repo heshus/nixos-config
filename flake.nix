@@ -11,7 +11,10 @@
     };
 
     nixvim.url = "github:nix-community/nixvim";
-
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,7 +22,6 @@
 
     # Hyprland
     hyprland.url = "github:hyprwm/Hyprland";
-
     # Official Hyprland plugins
     hyprland-plugins = {
       url = "github:hyprwm/hyprland-plugins";

@@ -15,6 +15,7 @@
     ./fonts.nix
     ./gaming.nix
     ./printing.nix
+    ./cursor.nix
   ];
   programs.zsh.enable = true;
   users.users.heshus = {

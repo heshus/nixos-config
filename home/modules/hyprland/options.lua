@@ -85,6 +85,7 @@ hl.config({
     },
 
     misc = {
+        on_focus_under_fullscreen = 2,
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         mouse_move_enables_dpms = true,
@@ -115,6 +116,7 @@ hl.layer_rule({
     blur_popups = true,
 })
 
+
 -- Dynamic cursors
 if hl.plugin.dynamic_cursors then
     hl.config({
@@ -122,7 +124,42 @@ if hl.plugin.dynamic_cursors then
             dynamic_cursors = {
                 enabled = true,
                 mode = "tilt",
+
+                -- Общая плавность обновления
+                threshold = 2,
+
+                -- Наклон при движении
+                tilt = {
+                    limit = 5000,
+                    activation = "negative_quadratic",
+                    window = 100,
+                    full = 60,
+                },
+
+                -- Shake to find
+                shake = {
+                    enabled = true,
+                    base = 3.0,
+                    speed = 2.0,
+                    timeout = 1000,
+                },
+
+                hyprcursor = {
+                    enabled = true,
+                    nearest = 0,
+                    resolution = -1,
+                    fallback = "clientside",
+                },
             },
         },
     })
+
+    -- Для обычного указателя оставляем tilt.
+    -- Для текстового курсора отключаем физику.
+    hl.plugin.dynamic_cursors.shape_rule({
+        shape = "text",
+        mode = "none",
+    })
+
+
 end

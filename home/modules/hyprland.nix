@@ -3,11 +3,12 @@
   lib,
   pkgs,
   inputs,
+  osConfig,
   ...
 }: let
   system = pkgs.stdenv.hostPlatform.system;
 
-  cursor = config.my.cursor;
+  cursor = osConfig.my.cursor;
   qtTheme = config.my.qt.theme;
 
   environmentLua = pkgs.writeText "environment.lua" ''
@@ -16,6 +17,8 @@
     hl.env("QT_QPA_PLATFORMTHEME", "${qtTheme}")
     hl.env("XCURSOR_THEME", "${cursor.name}")
     hl.env("XCURSOR_SIZE", "${toString cursor.size}")
+    hl.env("HYPRCURSOR_THEME", "${cursor.hypr.name}")
+    hl.env("HYPRCURSOR_SIZE", "${toString cursor.size}")
   '';
 in {
   options.my.qt.theme = lib.mkOption {
