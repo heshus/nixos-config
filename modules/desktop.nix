@@ -1,6 +1,8 @@
+
 {
   pkgs,
   inputs,
+  username,
   ...
 }: {
   services.gvfs.enable = true;
@@ -9,7 +11,7 @@
   # Keyring
   services.gnome.gnome-keyring.enable = true;
   programs.seahorse.enable = true;
-  security.pam.services.ly.enableGnomeKeyring = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   programs.hyprland = {
     enable = true;
@@ -21,34 +23,9 @@
   };
 
   # Display manager
-  services.displayManager.ly = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    settings = {
-      # Внешний вид
-      animation = "matrix"; # none, doom, matrix, colormix, gameoflife
-      bigclock = "en";
-      clock = "%H:%M";
-      hide_borders = false;
-      blank_box = true;
-      box_title = "NixOS";
-      text_in_center = true;
-      asterisk = "*";
-
-      # Удобство
-      save = true;
-      load = true;
-      default_input = "password";
-      clear_password = true;
-      numlock = true;
-      vi_mode = false;
-      hide_key_hints = false;
-
-      # Безопасность
-      allow_empty_password = false;
-
-
-
-    };
+    passwordlessSyncUsers = [ username ];
   };
 
   services.displayManager.defaultSession = "hyprland-uwsm";
@@ -58,7 +35,7 @@
     recommendedServices.enable = true;
   };
 
-
+  # XDG Portals
   xdg.portal = {
     enable = true;
 

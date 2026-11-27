@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, username, ... }:
 {
   services.printing = {
     enable = true;
@@ -31,7 +31,7 @@
     openFirewall = true;
   };
 
-  users.users.heshus.extraGroups = [ "lp" "scanner" ];
+  users.users.${username}.extraGroups = [ "lp" "scanner" ];
 
   environment.systemPackages = with pkgs; [
     simple-scan

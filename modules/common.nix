@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  username,
   ...
 }: {
   imports = [
@@ -18,7 +19,7 @@
     ./cursor.nix
   ];
   programs.zsh.enable = true;
-  users.users.heshus = {
+  users.users.${username} = {
     isNormalUser = true;
     shell = pkgs.zsh;
     extraGroups = [

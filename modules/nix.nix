@@ -1,4 +1,4 @@
-{ ... }:
+{ username, ... }:
 {
   nix.settings.experimental-features = [
     "nix-command"
@@ -8,7 +8,7 @@
 
   programs.nh = {
     enable = true;
-    flake = "/home/heshus/nixos";
+    flake = "/home/${username}/nixos";
     clean = {
       enable = true;
       extraArgs = "--keep 5 --keep-since 7d";

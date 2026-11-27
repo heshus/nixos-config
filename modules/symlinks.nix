@@ -1,8 +1,8 @@
-{ ... }:
+{ username, ... }:
 
 {
   systemd.tmpfiles.rules = [
-    "L+ /home/heshus/Documents - - - - /home/heshus/docs/доки"
-    "L+ /home/heshus/Pictures - - - - /home/heshus/docs/архив/Изображения"
+    "L+ /home/${username}/Documents - - - - /home/${username}/docs/доки"
+    "L+ /home/${username}/Pictures - - - - /home/${username}/docs/архив/Изображения"
   ];
 }

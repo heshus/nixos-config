@@ -11,18 +11,20 @@
     };
 
     nixvim.url = "github:nix-community/nixvim";
+
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Hyprland
-    hyprland.url = "github:hyprwm/Hyprland";
-    # Official Hyprland plugins
+    hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
+
     hyprland-plugins = {
       url = "github:hyprwm/hyprland-plugins";
       inputs.hyprland.follows = "hyprland";
@@ -33,20 +35,13 @@
       url = "github:VirtCode/hypr-dynamic-cursors";
       inputs.hyprland.follows = "hyprland";
     };
-
-
-
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    home-manager,
-    nixvim,
-    ...
-  } @ inputs:
+  outputs = { nixpkgs, ... } @ inputs:
 
   let
+    username = "heshus";
+
     mkHost = {
       hostDir,
       gpuModule,
@@ -56,7 +51,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit inputs;
+          inherit inputs username;
         };
 
         modules = [
@@ -64,22 +59,24 @@
           gpuModule
           ./hosts/${hostDir}/configuration.nix
 
-          home-manager.nixosModules.home-manager
+          inputs.home-manager.nixosModules.home-manager
 
           {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup";
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "backup";
 
-            home-manager.sharedModules = [
-              inputs.nixvim.homeModules.nixvim
-            ];
+              sharedModules = [
+                inputs.nixvim.homeModules.nixvim
+              ];
 
-            home-manager.extraSpecialArgs = {
-              inherit inputs;
+              extraSpecialArgs = {
+                inherit inputs username;
+              };
+
+              users.${username} = import ./home/home.nix;
             };
-
-            home-manager.users.heshus = import ./home/home.nix;
           }
         ] ++ extraModules;
       };
