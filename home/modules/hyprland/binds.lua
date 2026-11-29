@@ -1,3 +1,4 @@
+
 local mod = "SUPER"
 
 -- Layout helpers ------------------------------------------------------------
@@ -38,7 +39,8 @@ local function move_column(direction)
 	end
 end
 
--- Applications ----------------------------------------------------------------
+-- Applications --------------------------------------------------------------
+
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
 hl.bind(mod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("foot --app-id=floating-term"))
@@ -48,7 +50,8 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"))
 hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
 
--- Window management -------------------------------------------------------------
+-- Window management ---------------------------------------------------------
+
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + W", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
@@ -57,14 +60,15 @@ hl.bind(mod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized" }))
 -- Minimized windows live in the "minimized" special workspace (see hyprbars.lua).
 -- SUPER + M:       show / hide the minimized workspace
 -- SUPER + SHIFT+M: toggle the focused window: minimized <-> current workspace
+
 local function toggle_minimize_window()
 	local special = hl.get_active_special_workspace()
 
 	if special and special.name == "special:minimized" then
-		-- Окно лежит в скрытом воркспейсе -> вернуть на текущий
+		-- Restore the window to the current workspace.
 		hl.dispatch(hl.dsp.window.move({ workspace = "e+0" }))
 	else
-		-- Обычное окно -> убрать в скрытый воркспейс
+		-- Move the window to the hidden workspace.
 		hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized" }))
 	end
 end
@@ -72,7 +76,8 @@ end
 hl.bind(mod .. " + M", hl.dsp.workspace.toggle_special("minimized"))
 hl.bind(mod .. " + SHIFT + M", toggle_minimize_window)
 
--- Focus --------------------------------------------------------------------------
+-- Focus ---------------------------------------------------------------------
+
 hl.bind(mod .. " + H", function()
 	focus_horizontal("l")
 end)
@@ -90,7 +95,8 @@ hl.bind(mod .. " + K", hl.dsp.focus({ direction = "u" }))
 hl.bind(mod .. " + DOWN", hl.dsp.focus({ direction = "d" }))
 hl.bind(mod .. " + UP", hl.dsp.focus({ direction = "u" }))
 
--- Move windows / columns ----------------------------------------------------------
+-- Move windows / columns -----------------------------------------------------
+
 hl.bind(mod .. " + SHIFT + H", function()
 	move_column("l")
 end)
@@ -108,7 +114,8 @@ hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mod .. " + SHIFT + DOWN", hl.dsp.window.move({ direction = "d" }))
 hl.bind(mod .. " + SHIFT + UP", hl.dsp.window.move({ direction = "u" }))
 
--- Workspaces 1-9 ---------------------------------------------------------------------
+-- Workspaces ----------------------------------------------------------------
+
 for i = 1, 9 do
 	hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
 	hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
@@ -126,7 +133,8 @@ hl.bind(mod .. " + CTRL + DOWN", hl.dsp.window.move({ workspace = "r+1" }))
 hl.bind(mod .. " + CTRL + I", hl.dsp.window.move({ workspace = "r-1" }))
 hl.bind(mod .. " + CTRL + U", hl.dsp.window.move({ workspace = "r+1" }))
 
--- Column sizing and arrangement (scrolling layout only) -------------------------------
+-- Column sizing and arrangement (scrolling layout only) ---------------------
+
 hl.bind(mod .. " + bracketleft", scrolling_msg("consume_or_expel prev"))
 hl.bind(mod .. " + bracketright", scrolling_msg("consume_or_expel next"))
 hl.bind(mod .. " + C", scrolling_msg("center"))
@@ -134,16 +142,19 @@ hl.bind(mod .. " + CTRL + F", scrolling_msg("fit expand"))
 hl.bind(mod .. " + equal", scrolling_msg("colresize +0.1"))
 hl.bind(mod .. " + minus", scrolling_msg("colresize -0.1"))
 hl.bind(mod .. " + R", scrolling_msg("colresize +conf"))
+
 -- Note: promote moves a window into its own column; it is NOT niri's tabbed mode.
 hl.bind(mod .. " + period", scrolling_msg("promote"))
 
--- Noctalia controls ---------------------------------------------------------------------
+-- Noctalia controls ---------------------------------------------------------
+
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up"))
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("noctalia msg volume-up"))
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("noctalia msg volume-down"))
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("noctalia msg volume-mute"))
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("noctalia msg mic-mute"))
+
 hl.bind(mod .. " + O", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
 hl.bind(mod .. " + SHIFT + O", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
 hl.bind(mod .. " + ALT + L", hl.dsp.exec_cmd("noctalia msg session lock"))
@@ -153,30 +164,34 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
 hl.bind(mod .. " + SHIFT + Y", hl.dsp.exec_cmd("noctalia msg panel-toggle tadomika_ari/w-engine:w-engine-panel"))
 hl.bind(mod .. " + A", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("noctalia msg media toggle"))
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
 
--- Screenshots (the directory is created in autostart.lua) -------------------------------
-local screenshot_dir = "$HOME/Pictures/Screenshots"
-local function screenshot(mode)
-	return hl.dsp.exec_cmd("hyprshot -m " .. mode .. " -o " .. screenshot_dir)
-end
+-- Window switcher (Alt + Tab) ----------------------------------------------
 
-hl.bind("Print", screenshot("output"))
-hl.bind("ALT + Print", screenshot("window"))
-hl.bind("CTRL + Print", screenshot("region"))
-hl.bind("XF86Launch1", screenshot("output"))
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+
+-- Screenshots ----------------------------------------------------------------
+
+hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+hl.bind("ALT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-window"))
+hl.bind("CTRL + Print", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"))
+hl.bind("XF86Launch1", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
 
 -- Turn monitors off; keyboard/mouse activity wakes them again.
 -- A short timer is recommended by the wiki so the key release does not wake it instantly.
+
 hl.bind(mod .. " + SHIFT + P", function()
 	hl.timer(function()
 		hl.dispatch(hl.dsp.dpms({ action = "disable" }))
 	end, { timeout = 500, type = "oneshot" })
 end)
 
--- Miscellaneous
+-- Miscellaneous -------------------------------------------------------------
+
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
 
 -- Move and resize windows from anywhere with Super + mouse.

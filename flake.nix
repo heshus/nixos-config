@@ -29,7 +29,6 @@
       url = "github:hyprwm/hyprland-plugins";
       inputs.hyprland.follows = "hyprland";
     };
-
     # Dynamic Cursors
     hypr-dynamic-cursors = {
       url = "github:VirtCode/hypr-dynamic-cursors";
@@ -93,7 +92,6 @@
         gpuModule = ./modules/gpu-nvidia.nix;
 
         extraModules = [
-          ./modules/symlinks.nix
         ];
       };
     };

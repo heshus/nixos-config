@@ -1,30 +1,27 @@
--- Easing curves (a Y value above 1.0 produces an overshoot)
 
--- Fast start, long soft landing. Used for fades and exits.
+-- Motion curves -------------------------------------------------------------
+
+-- Fast response, smooth landing.
 hl.curve("smooth", {
     type = "bezier",
     points = { { 0.22, 1.0 }, { 0.36, 1.0 } },
 })
 
--- Strong overshoot. Used for window open.
-hl.curve("spring", {
+-- Snappy entrance and transitions.
+hl.curve("snappy", {
     type = "bezier",
-    points = { { 0.34, 1.56 }, { 0.64, 1.0 } },
+    points = { { 0.16, 1.0 }, { 0.3, 1.0 } },
 })
 
--- Gentle overshoot. Used for movement and workspace switches.
-hl.curve("spring-soft", {
-    type = "bezier",
-    points = { { 0.22, 1.25 }, { 0.36, 1.0 } },
-})
-
--- Constant speed. Required for the endless border rotation.
+-- Constant speed for continuous animations.
 hl.curve("linear", {
     type = "bezier",
     points = { { 0.0, 0.0 }, { 1.0, 1.0 } },
 })
 
--- Default for any leaf that is not configured explicitly
+
+-- Global --------------------------------------------------------------------
+
 hl.animation({
     leaf = "global",
     enabled = true,
@@ -32,58 +29,60 @@ hl.animation({
     bezier = "smooth",
 })
 
--- Window open: pops in from a smaller size with a bounce
+
+-- Windows -------------------------------------------------------------------
+
 hl.animation({
     leaf = "windowsIn",
     enabled = true,
     speed = 5,
-    bezier = "spring",
-    style = "popin 70%",
+    bezier = "snappy",
+    style = "popin 85%",
 })
 
--- Window close: shrinks away without bounce
 hl.animation({
     leaf = "windowsOut",
     enabled = true,
-    speed = 4,
+    speed = 5,
     bezier = "smooth",
     style = "popin 85%",
 })
 
--- Window move and resize: slight overshoot
 hl.animation({
     leaf = "windowsMove",
     enabled = true,
-    speed = 4,
-    bezier = "spring-soft",
-})
-
--- Workspace switch: vertical slide with fade and overshoot
-hl.animation({
-    leaf = "workspaces",
-    enabled = true,
-    speed = 6,
-    bezier = "spring-soft",
-    style = "slidefadevert 18%",
-})
-
--- Opacity changes (focus dimming, fades)
-hl.animation({
-    leaf = "fade",
-    enabled = true,
-    speed = 4,
+    speed = 5,
     bezier = "smooth",
 })
 
--- Border color transitions on focus change
+
+-- Workspaces ----------------------------------------------------------------
+
+hl.animation({
+    leaf = "workspaces",
+    enabled = true,
+    speed = 5,
+    bezier = "snappy",
+    style = "slidefadevert 18%",
+})
+
+
+-- UI ------------------------------------------------------------------------
+
+hl.animation({
+    leaf = "fade",
+    enabled = true,
+    speed = 6,
+    bezier = "smooth",
+})
+
 hl.animation({
     leaf = "border",
     enabled = true,
     speed = 8,
-    bezier = "smooth",
+    bezier = "snappy",
 })
 
--- Continuous rotation of the border gradient angle
 hl.animation({
     leaf = "borderangle",
     enabled = true,
@@ -92,7 +91,9 @@ hl.animation({
     style = "loop",
 })
 
--- Layer surfaces (Noctalia bar, panels) animate on their own
+
+-- Layer surfaces ------------------------------------------------------------
+
 hl.animation({
     leaf = "layers",
     enabled = false,

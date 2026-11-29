@@ -24,10 +24,10 @@ hl.config({
         wobble = {
             enabled = true,
             mesh = 12,
-            stiffness = 200,
-            damping = 12,
+            stiffness = 220,
+            damping = 16,
             mass = 1,
-            intensity = 0.2,
+            intensity = 0.16,
             value_epsilon = 0.25,
             velocity_epsilon = 2,
         },
