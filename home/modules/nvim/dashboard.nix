@@ -1,6 +1,6 @@
-{...}: {
+{ ... }:
+{
   programs.nixvim = {
-    # Dashboard logo color
     extraConfigLua = ''
       vim.api.nvim_set_hl(0, "DashboardHeader", { link = "DiagnosticInfo" })
       vim.api.nvim_set_hl(0, "DashboardMruIcon", { link = "DiagnosticWarn" })
@@ -26,24 +26,6 @@
 
           shortcut = [
             {
-              desc = " Find file";
-              group = "DiagnosticHint";
-              action = "Telescope find_files";
-              key = "f";
-            }
-            {
-              desc = " Live grep";
-              group = "DiagnosticError";
-              action = "Telescope live_grep";
-              key = "g";
-            }
-            {
-              desc = " Recent";
-              group = "DiagnosticInfo";
-              action = "Telescope oldfiles";
-              key = "r";
-            }
-            {
               desc = " New file";
               group = "DiagnosticWarn";
               action = "enew";
@@ -66,12 +48,6 @@
           mru = {
             label = " Recent Files";
             cwd_only = false;
-          };
-
-          project = {
-            enable = true;
-            label = " Projects";
-            action = "Telescope find_files cwd=";
           };
 
           footer = [
