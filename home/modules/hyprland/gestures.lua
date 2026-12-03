@@ -24,6 +24,10 @@ local function move_column(direction)
 	end
 end
 
+local function move_vertical(direction)
+	hl.dispatch(hl.dsp.window.move({ direction = direction }))
+end
+
 -- 3 fingers: workspace navigation ------------------------------------------
 -- Native 1:1 gesture. Follows workspace animation direction.
 
@@ -51,29 +55,6 @@ hl.gesture({
 	end,
 })
 
--- 4 fingers: special workspace ---------------------------------------------
--- Down shows "minimized", up hides it. Each is a no-op in the wrong state.
-
-hl.gesture({
-	fingers = 4,
-	direction = "up",
-	action = function()
-		if hl.get_active_special_workspace() then
-			hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
-		end
-	end,
-})
-
-hl.gesture({
-	fingers = 4,
-	direction = "down",
-	action = function()
-		if not hl.get_active_special_workspace() then
-			hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
-		end
-	end,
-})
-
 -- 4 fingers: window / column rearrangement ---------------------------------
 
 hl.gesture({
@@ -89,5 +70,21 @@ hl.gesture({
 	direction = "right",
 	action = function()
 		move_column("r")
+	end,
+})
+
+hl.gesture({
+	fingers = 4,
+	direction = "up",
+	action = function()
+		move_vertical("u")
+	end,
+})
+
+hl.gesture({
+	fingers = 4,
+	direction = "down",
+	action = function()
+		move_vertical("d")
 	end,
 })
