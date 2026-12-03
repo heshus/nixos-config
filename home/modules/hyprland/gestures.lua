@@ -51,13 +51,16 @@ hl.gesture({
 	end,
 })
 
--- 4 fingers: applications and special workspace ----------------------------
+-- 4 fingers: special workspace ---------------------------------------------
+-- Down shows "minimized", up hides it. Each is a no-op in the wrong state.
 
 hl.gesture({
 	fingers = 4,
 	direction = "up",
 	action = function()
-		hl.exec_cmd("foot")
+		if hl.get_active_special_workspace() then
+			hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
+		end
 	end,
 })
 
@@ -65,7 +68,9 @@ hl.gesture({
 	fingers = 4,
 	direction = "down",
 	action = function()
-		hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
+		if not hl.get_active_special_workspace() then
+			hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
+		end
 	end,
 })
 
