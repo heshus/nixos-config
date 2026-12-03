@@ -1,9 +1,46 @@
-
 -- Tiled, full-width windows.
 hl.window_rule({
-	match = { class = "^(steam|pavucontrol|nm-connection-editor|firefox)$" },
+	match = { class = "^(pavucontrol|nm-connection-editor|firefox)$" },
 	tile = true,
 	scrolling_width = 1.0,
+})
+
+-- Steam: по умолчанию всё плавает (popup, меню, диалоги, друзья).
+hl.window_rule({
+	match = { class = "^steam$" },
+	float = true,
+})
+
+-- Steam: главное окно тайлится.
+hl.window_rule({
+	match = { class = "^steam$", title = "^Steam$" },
+	tile = true,
+	scrolling_width = 1.0,
+})
+
+-- Steam: центрируем только именованные диалоги (не popup'ы и не тосты).
+hl.window_rule({
+	match = { class = "^steam$", title = "negative:^(Steam|notificationtoasts_.*|)$" },
+	center = true,
+})
+
+-- Steam: Friends List с фиксированным размером (обход бага 5x5).
+hl.window_rule({
+	match = { class = "^steam$", title = "^Friends List$" },
+	size = { 460, 800 },
+})
+
+-- Steam: popup'ы и выпадающие меню (пустой title).
+hl.window_rule({
+	match = { class = "^steam$", title = "^$" },
+	stay_focused = true,
+	min_size = { 1, 1 },
+})
+
+-- Steam: уведомления не забирают фокус.
+hl.window_rule({
+	match = { class = "^steam$", title = "^notificationtoasts_.*" },
+	no_focus = true,
 })
 
 -- Small utility windows.

@@ -138,7 +138,7 @@ if hl.plugin.dynamic_cursors then
 
                 -- Shake to find
                 shake = {
-                    enabled = true,
+                    enabled = false,
                     base = 3.0,
                     speed = 2.0,
                     timeout = 1000,
