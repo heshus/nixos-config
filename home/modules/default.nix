@@ -1,6 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ./packages.nix
+    ./spicetify.nix
     ./zsh.nix
     ./cursor.nix
     ./hyprland.nix

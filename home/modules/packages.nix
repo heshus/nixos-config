@@ -12,7 +12,6 @@
     btop
     vesktop
     cava
-    spotify
     zed-editor
   ];
 }

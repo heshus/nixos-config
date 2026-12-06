@@ -1,5 +1,28 @@
-
 local mod = "SUPER"
+local mod_ = mod .. " + "
+local mod_shift_ = mod .. " + SHIFT + "
+local mod_ctrl_ = mod .. " + CTRL + "
+
+-- Bind flags ----------------------------------------------------------------
+-- repeating: action repeats while the key is held
+-- locked:    bind also works on the lock screen
+
+local rep = { repeating = true }
+local locked = { locked = true }
+local media = { repeating = true, locked = true }
+
+-- Helpers -------------------------------------------------------------------
+
+-- Binds the same action to several keys: bind_keys(prefix, { "H", "LEFT" }, action, opts)
+local function bind_keys(prefix, keys, action, opts)
+	for _, key in ipairs(keys) do
+		hl.bind(prefix .. key, action, opts)
+	end
+end
+
+local function exec(cmd)
+	return hl.dsp.exec_cmd(cmd)
+end
 
 -- Layout helpers ------------------------------------------------------------
 
@@ -40,22 +63,23 @@ local function move_column(direction)
 end
 
 -- Applications --------------------------------------------------------------
+-- foot is started per window (no server), so each window reads the current theme.
 
-hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("foot"))
-hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
-hl.bind(mod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("foot --app-id=floating-term"))
-hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd("foot --app-id=floating-term"))
-hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"))
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"))
-hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
-hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("foot --app-id=floating-term -e btop"))
+bind_keys(mod_, { "RETURN", "T" }, exec("foot"))
+bind_keys(mod_shift_, { "RETURN", "T" }, exec("foot --app-id=floating-term"))
+hl.bind(mod_ .. "B", exec("firefox"))
+hl.bind(mod_ .. "E", exec("luciole"))
+
+local btop = exec("foot --app-id=floating-term -e btop")
+hl.bind("CTRL + ALT + Delete", btop)
+hl.bind(mod_shift_ .. "B", btop)
 
 -- Window management ---------------------------------------------------------
 
-hl.bind(mod .. " + Q", hl.dsp.window.close())
-hl.bind(mod .. " + W", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized" }))
+hl.bind(mod_ .. "Q", hl.dsp.window.close())
+hl.bind(mod_ .. "W", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod_ .. "F", hl.dsp.window.fullscreen())
+hl.bind(mod_ .. "D", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Minimized windows live in the "minimized" special workspace (see hyprbars.lua).
 -- SUPER + M:       show / hide the minimized workspace
@@ -73,118 +97,104 @@ local function toggle_minimize_window()
 	end
 end
 
-hl.bind(mod .. " + M", hl.dsp.workspace.toggle_special("minimized"))
-hl.bind(mod .. " + SHIFT + M", toggle_minimize_window)
+hl.bind(mod_ .. "M", hl.dsp.workspace.toggle_special("minimized"))
+hl.bind(mod_shift_ .. "M", toggle_minimize_window)
 
--- Focus ---------------------------------------------------------------------
+-- Focus / move --------------------------------------------------------------
+-- Horizontal axis goes through the layout-aware helpers (scrolling vs dwindle).
 
-hl.bind(mod .. " + H", function()
-	focus_horizontal("l")
-end)
-hl.bind(mod .. " + L", function()
-	focus_horizontal("r")
-end)
-hl.bind(mod .. " + LEFT", function()
-	focus_horizontal("l")
-end)
-hl.bind(mod .. " + RIGHT", function()
-	focus_horizontal("r")
-end)
-hl.bind(mod .. " + J", hl.dsp.focus({ direction = "d" }))
-hl.bind(mod .. " + K", hl.dsp.focus({ direction = "u" }))
-hl.bind(mod .. " + DOWN", hl.dsp.focus({ direction = "d" }))
-hl.bind(mod .. " + UP", hl.dsp.focus({ direction = "u" }))
+local left_keys = { "H", "LEFT" }
+local right_keys = { "L", "RIGHT" }
+local up_keys = { "K", "UP" }
+local down_keys = { "J", "DOWN" }
 
--- Move windows / columns -----------------------------------------------------
+local function bind_horizontal(keys, direction)
+	bind_keys(mod_, keys, function()
+		focus_horizontal(direction)
+	end, rep)
 
-hl.bind(mod .. " + SHIFT + H", function()
-	move_column("l")
-end)
-hl.bind(mod .. " + SHIFT + L", function()
-	move_column("r")
-end)
-hl.bind(mod .. " + SHIFT + LEFT", function()
-	move_column("l")
-end)
-hl.bind(mod .. " + SHIFT + RIGHT", function()
-	move_column("r")
-end)
-hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
-hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
-hl.bind(mod .. " + SHIFT + DOWN", hl.dsp.window.move({ direction = "d" }))
-hl.bind(mod .. " + SHIFT + UP", hl.dsp.window.move({ direction = "u" }))
+	bind_keys(mod_shift_, keys, function()
+		move_column(direction)
+	end, rep)
+end
+
+local function bind_vertical(keys, direction)
+	bind_keys(mod_, keys, hl.dsp.focus({ direction = direction }), rep)
+	bind_keys(mod_shift_, keys, hl.dsp.window.move({ direction = direction }), rep)
+end
+
+bind_horizontal(left_keys, "l")
+bind_horizontal(right_keys, "r")
+bind_vertical(up_keys, "u")
+bind_vertical(down_keys, "d")
 
 -- Workspaces ----------------------------------------------------------------
 
 for i = 1, 9 do
-	hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
-	hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+	hl.bind(mod_ .. i, hl.dsp.focus({ workspace = i }))
+	hl.bind(mod_shift_ .. i, hl.dsp.window.move({ workspace = i }))
 end
 
 -- Relative workspace navigation, including empty workspaces.
-hl.bind(mod .. " + I", hl.dsp.focus({ workspace = "r-1" }))
-hl.bind(mod .. " + U", hl.dsp.focus({ workspace = "r+1" }))
-hl.bind(mod .. " + Page_Up", hl.dsp.focus({ workspace = "r-1" }))
-hl.bind(mod .. " + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
+bind_keys(mod_, { "I", "Page_Up" }, hl.dsp.focus({ workspace = "r-1" }), rep)
+bind_keys(mod_, { "U", "Page_Down" }, hl.dsp.focus({ workspace = "r+1" }), rep)
 
 -- Move the active window to the previous / next workspace (niri: Mod+Ctrl+Up/Down/I/U).
-hl.bind(mod .. " + CTRL + UP", hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind(mod .. " + CTRL + DOWN", hl.dsp.window.move({ workspace = "r+1" }))
-hl.bind(mod .. " + CTRL + I", hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind(mod .. " + CTRL + U", hl.dsp.window.move({ workspace = "r+1" }))
+bind_keys(mod_ctrl_, { "UP", "I" }, hl.dsp.window.move({ workspace = "r-1" }), rep)
+bind_keys(mod_ctrl_, { "DOWN", "U" }, hl.dsp.window.move({ workspace = "r+1" }), rep)
 
 -- Column sizing and arrangement (scrolling layout only) ---------------------
 
-hl.bind(mod .. " + bracketleft", scrolling_msg("consume_or_expel prev"))
-hl.bind(mod .. " + bracketright", scrolling_msg("consume_or_expel next"))
-hl.bind(mod .. " + C", scrolling_msg("center"))
-hl.bind(mod .. " + CTRL + F", scrolling_msg("fit expand"))
-hl.bind(mod .. " + equal", scrolling_msg("colresize +0.1"))
-hl.bind(mod .. " + minus", scrolling_msg("colresize -0.1"))
-hl.bind(mod .. " + R", scrolling_msg("colresize +conf"))
+hl.bind(mod_ .. "bracketleft", scrolling_msg("consume_or_expel prev"))
+hl.bind(mod_ .. "bracketright", scrolling_msg("consume_or_expel next"))
+hl.bind(mod_ .. "C", scrolling_msg("center"))
+hl.bind(mod_ctrl_ .. "F", scrolling_msg("fit expand"))
+hl.bind(mod_ .. "equal", scrolling_msg("colresize +0.1"), rep)
+hl.bind(mod_ .. "minus", scrolling_msg("colresize -0.1"), rep)
+hl.bind(mod_ .. "R", scrolling_msg("colresize +conf"))
 
 -- Note: promote moves a window into its own column; it is NOT niri's tabbed mode.
-hl.bind(mod .. " + period", scrolling_msg("promote"))
+hl.bind(mod_ .. "period", scrolling_msg("promote"))
 
 -- Noctalia controls ---------------------------------------------------------
 
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up"))
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"))
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("noctalia msg volume-up"))
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("noctalia msg volume-down"))
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("noctalia msg volume-mute"))
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("noctalia msg mic-mute"))
+hl.bind("XF86MonBrightnessUp", exec("noctalia msg brightness-up"), media)
+hl.bind("XF86MonBrightnessDown", exec("noctalia msg brightness-down"), media)
+hl.bind("XF86AudioRaiseVolume", exec("noctalia msg volume-up"), media)
+hl.bind("XF86AudioLowerVolume", exec("noctalia msg volume-down"), media)
+hl.bind("XF86AudioMute", exec("noctalia msg volume-mute"), locked)
+hl.bind("XF86AudioMicMute", exec("noctalia msg mic-mute"), locked)
 
-hl.bind(mod .. " + O", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
-hl.bind(mod .. " + SHIFT + O", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
-hl.bind(mod .. " + ALT + L", hl.dsp.exec_cmd("noctalia msg session lock"))
-hl.bind(mod .. " + comma", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
-hl.bind(mod .. " + N", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center notifications"))
-hl.bind(mod .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
-hl.bind(mod .. " + Y", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
-hl.bind(mod .. " + SHIFT + Y", hl.dsp.exec_cmd("noctalia msg panel-toggle tadomika_ari/w-engine:w-engine-panel"))
-hl.bind(mod .. " + A", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod_ .. "O", exec("noctalia msg panel-toggle control-center"))
+hl.bind(mod_shift_ .. "O", exec("noctalia msg panel-toggle session"))
+hl.bind(mod .. " + ALT + L", exec("noctalia msg session lock"))
+hl.bind(mod_ .. "comma", exec("noctalia msg settings-toggle"))
+hl.bind(mod_ .. "N", exec("noctalia msg panel-toggle control-center notifications"))
+hl.bind(mod_ .. "V", exec("noctalia msg panel-toggle clipboard"))
+hl.bind(mod_ .. "Y", exec("noctalia msg panel-toggle wallpaper"))
+hl.bind(mod_shift_ .. "Y", exec("noctalia msg panel-toggle tadomika_ari/w-engine:w-engine-panel"))
+hl.bind(mod_ .. "A", exec("noctalia msg panel-toggle launcher"))
 
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("noctalia msg media toggle"))
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
+hl.bind("XF86AudioPlay", exec("noctalia msg media toggle"), locked)
+hl.bind("XF86AudioNext", exec("playerctl next"), locked)
+hl.bind("XF86AudioPrev", exec("playerctl previous"), locked)
 
 -- Window switcher (Alt + Tab) ----------------------------------------------
 
-hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+hl.bind("ALT + Tab", exec("noctalia msg window-switcher hold"))
+hl.bind("ALT + SHIFT + Tab", exec("noctalia msg window-switcher hold reverse"))
 
 -- Screenshots ----------------------------------------------------------------
 
-hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
-hl.bind("ALT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-window"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"))
-hl.bind("XF86Launch1", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+hl.bind("Print", exec("noctalia msg screenshot-region"))
+hl.bind("ALT + Print", exec("noctalia msg screenshot-window"))
+hl.bind("CTRL + Print", exec("noctalia msg screenshot-fullscreen"))
+hl.bind("XF86Launch1", exec("noctalia msg screenshot-region"))
 
 -- Turn monitors off; keyboard/mouse activity wakes them again.
 -- A short timer is recommended by the wiki so the key release does not wake it instantly.
 
-hl.bind(mod .. " + SHIFT + P", function()
+hl.bind(mod_shift_ .. "P", function()
 	hl.timer(function()
 		hl.dispatch(hl.dsp.dpms({ action = "disable" }))
 	end, { timeout = 500, type = "oneshot" })
@@ -192,7 +202,9 @@ end)
 
 -- Miscellaneous -------------------------------------------------------------
 
-hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+-- Exits Hyprland without confirmation, so it sits on a deliberately awkward combo.
+-- The session panel (SUPER + SHIFT + O) is the normal way to log out.
+hl.bind(mod .. " + CTRL + SHIFT + E", hl.dsp.exit())
 
 -- Move and resize windows from anywhere with Super + mouse.
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
