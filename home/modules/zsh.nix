@@ -42,6 +42,7 @@
       df = "duf";
       rebuild = "nh os switch";
       update = "nh os switch --update";
+      build = "nh os build";
     };
 
     # Функции и всё что не укладывается в готовые опции
