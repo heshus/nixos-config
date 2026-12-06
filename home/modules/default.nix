@@ -3,6 +3,7 @@
     ./packages.nix
     ./spicetify.nix
     ./zsh.nix
+    ./git.nix
     ./cursor.nix
     ./hyprland.nix
     ./gtk.nix
