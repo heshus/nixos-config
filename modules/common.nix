@@ -10,6 +10,7 @@
     ./memory.nix
     ./storage.nix
     ./networking.nix
+    ./zapret.nix
     ./desktop.nix
     ./audio.nix
     ./packages.nix

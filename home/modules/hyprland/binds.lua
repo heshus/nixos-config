@@ -82,8 +82,8 @@ hl.bind(mod_ .. "F", hl.dsp.window.fullscreen())
 hl.bind(mod_ .. "D", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Minimized windows live in the "minimized" special workspace (see hyprbars.lua).
--- SUPER + M:       show / hide the minimized workspace
--- SUPER + SHIFT+M: toggle the focused window: minimized <-> current workspace
+-- SUPER + S:         show / hide the minimized workspace
+-- SUPER + SHIFT + S: toggle the focused window: minimized <-> current workspace
 
 local function toggle_minimize_window()
 	local special = hl.get_active_special_workspace()
@@ -97,8 +97,14 @@ local function toggle_minimize_window()
 	end
 end
 
-hl.bind(mod_ .. "M", hl.dsp.workspace.toggle_special("minimized"))
-hl.bind(mod_shift_ .. "M", toggle_minimize_window)
+hl.bind(mod_ .. "S", hl.dsp.workspace.toggle_special("minimized"))
+hl.bind(mod_shift_ .. "S", toggle_minimize_window)
+
+-- Spotify scratchpad --------------------------------------------------------
+-- SUPER + M: show / hide the "spotify" special workspace
+-- (window and workspace rules live in windowrules.lua).
+
+hl.bind(mod_ .. "M", hl.dsp.workspace.toggle_special("spotify"))
 
 -- Focus / move --------------------------------------------------------------
 -- Horizontal axis goes through the layout-aware helpers (scrolling vs dwindle).

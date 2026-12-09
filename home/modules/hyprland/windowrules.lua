@@ -88,3 +88,19 @@ hl.window_rule({
 	center = true,
 	size = { 1080, 920 },
 })
+
+-- Spotify scratchpad (SUPER + M): always lives in special:spotify.
+hl.window_rule({
+	match = { class = "^spotify$" },
+	workspace = "special:spotify",
+	float = true,
+	center = true,
+	size = { "(monitor_w*0.6)", "(monitor_h*0.7)" },
+})
+
+-- Spotify scratchpad: launch Spotify when the empty scratchpad is opened.
+hl.on("workspace.created", function(ws)
+	if ws.name == "special:spotify" and ws.is_empty then
+		hl.dispatch(hl.dsp.exec_cmd("spotify"))
+	end
+end)
