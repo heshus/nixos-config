@@ -10,8 +10,9 @@
     zathura
     ayugram-desktop
     btop
-    vesktop
     cava
     zed-editor
+    jq
+    inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

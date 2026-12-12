@@ -5,47 +5,31 @@
 }: {
   programs.zsh = {
     enable = true;
+    autocd = true;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
 
-    # История
     history = {
       size = 10000;
       save = 10000;
       path = "${config.home.homeDirectory}/.zsh_history";
-      ignoreDups = true;
+      ignoreAllDups = true; # без дублей во всей истории, а не только подряд
+      ignoreSpace = true; # команды с пробелом в начале не пишутся
       share = true;
     };
 
-    # setopt AUTO_CD
-    autocd = true;
-
-    # oh-my-zsh
-    oh-my-zsh = {
-      enable = true;
-      plugins = ["git" "sudo"];
-    };
-
-    # Плагины — home-manager сам подставит нужные пакеты, ручной source не нужен
-    autosuggestion.enable = true;
-    syntaxHighlighting.enable = true;
-
-    # Алиасы
     shellAliases = {
       nv = "nvim";
       mz = "zellij attach -c main";
       mpv = "noglob mpv";
       cat = "bat -pp";
-      ls = "eza --icons=auto";
-      ll = "eza -lh --icons=auto --git";
-      la = "eza -lah --icons=auto --git";
-      lt = "eza --tree --level=2 --icons=auto";
+      df = "dysk";
       ltt = "eza --tree --icons=auto";
-      df = "duf";
       rebuild = "nh os switch";
       update = "nh os switch --update";
       build = "nh os build";
     };
 
-    # Функции и всё что не укладывается в готовые опции
     initContent = ''
       livefetch() {
           tput civis
@@ -57,21 +41,11 @@
               sleep "''${1:-1}"
           done
       }
-
-      function y() {
-          local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-          yazi "$@" --cwd-file="$tmp"
-          if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-              cd -- "$cwd"
-          fi
-          rm -f -- "$tmp"
-      }
     '';
   };
 
   home.sessionVariables = {
     MANPAGER = "sh -c 'col -bx | bat -l man -p'";
-    FZF_DEFAULT_COMMAND = "fd --hidden --follow";
   };
 
   home.sessionPath = [
@@ -79,9 +53,42 @@
     "$HOME/.local/bin"
   ];
 
-  programs.fzf = {
+  # eza сам создаёт алиасы ls/ll/la/lt
+  programs.eza = {
     enable = true;
     enableZshIntegration = true;
+    icons = "auto";
+    git = true;
+  };
+
+  programs.bat.enable = true;
+  programs.zellij.enable = true;
+  programs.fd.enable = true;
+
+  programs.yazi = {
+    enable = true;
+    enableZshIntegration = true;
+    shellWrapperName = "y"; # cd в папку при выходе, команда y
+  };
+
+  programs.ripgrep = {
+    enable = true;
+    arguments = [
+      "--smart-case"      # регистр игнорируется, пока в запросе нет заглавных
+      "--hidden"          # искать и в скрытых файлах
+      "--glob=!.git"      # но не лезть в .git
+    ];
+  };
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  # skim (sk) - аналог fzf на Rust: Ctrl-T, Alt-C, Ctrl-R
+  programs.skim = {
+    enable = true;
+    enableZshIntegration = true;
+    defaultCommand = "fd --hidden --follow --exclude .git";
   };
 
   programs.starship = {
@@ -90,13 +97,7 @@
   };
 
   home.packages = with pkgs; [
-    bat
-    eza
-    duf
-    yazi
-    zellij
-    fd
-    gdu
-    dust
+    dua # интерактивный анализатор диска, замена gdu
+    dysk # замена duf и df
   ];
 }
