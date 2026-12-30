@@ -25,13 +25,7 @@ local function toggle_gamemode()
 
     })
 
-    if hl.plugin.dynamic_cursors then
-        hl.config({
-            plugin = {
-                dynamic_cursors = { enabled = false },
-            },
-        })
-    end
+
 end
 
 hl.bind("SUPER + F1", toggle_gamemode)

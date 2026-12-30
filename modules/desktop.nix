@@ -1,14 +1,9 @@
 
 {
   pkgs,
-  inputs,
   username,
   ...
 }: {
-  imports = [
-    inputs.luciole.nixosModules.default
-  ];
-
   services.gvfs.enable = true;
 
   i18n.defaultLocale = "ru_RU.UTF-8";
@@ -22,21 +17,17 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-
-    package =
-      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-
-    portalPackage =
-      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
   };
 
   # Display manager
-  services.displayManager.noctalia-greeter = {
-    enable = true;
-    passwordlessSyncUsers = [ username ];
-  };
+  services.displayManager = {
+    noctalia-greeter = {
+      enable = true;
+      passwordlessSyncUsers = [ username ];
+    };
 
-  services.displayManager.defaultSession = "hyprland-uwsm";
+    defaultSession = "hyprland-uwsm";
+  };
 
   # Noctalia
   programs.noctalia = {
@@ -44,22 +35,17 @@
     recommendedServices.enable = true;
   };
 
-  # Luciole
-  programs.luciole.enable = true;
-
   # XDG Portals
   xdg.portal = {
     enable = true;
 
     extraPortals = [
-      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+      pkgs.luciole
       pkgs.xdg-desktop-portal-gtk
     ];
 
     config = {
-      common = {
-        default = [ "gtk" ];
-      };
+      common.default = [ "gtk" ];
 
       hyprland = {
         default = [ "hyprland" ];

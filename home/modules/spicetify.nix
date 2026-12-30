@@ -15,7 +15,6 @@ in
       playlistIcons     # иконки плейлистов
     ];
 
-    theme = spicePkgs.themes.defaultDynamic;
-    colorScheme = "Dark-Base";
+
   };
 }

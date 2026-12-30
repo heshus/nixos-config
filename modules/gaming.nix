@@ -14,6 +14,7 @@
 
   environment.systemPackages = with pkgs; [
     heroic
+    prismlauncher
     # Wine utilities
     winetricks
     cabextract

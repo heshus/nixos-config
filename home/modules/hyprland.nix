@@ -17,8 +17,6 @@
     hl.env("QT_QPA_PLATFORMTHEME", "${qtTheme}")
     hl.env("XCURSOR_THEME", "${cursor.name}")
     hl.env("XCURSOR_SIZE", "${toString cursor.size}")
-    hl.env("HYPRCURSOR_THEME", "${cursor.hypr.name}")
-    hl.env("HYPRCURSOR_SIZE", "${toString cursor.size}")
   '';
 in {
   options.my.qt.theme = lib.mkOption {
@@ -39,7 +37,6 @@ in {
       configType = "lua";
 
       plugins = [
-        inputs.hypr-dynamic-cursors.packages.${system}.hypr-dynamic-cursors
       ];
 
       extraLuaFiles = {
