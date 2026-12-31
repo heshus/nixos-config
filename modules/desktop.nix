@@ -19,6 +19,7 @@
     withUWSM = true;
   };
 
+
   # Display manager
   services.displayManager = {
     noctalia-greeter = {
